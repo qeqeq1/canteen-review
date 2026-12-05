@@ -1,0 +1,22 @@
+# 统一换行符，避免 Windows 检出后脚本在 Linux 上因 CR 报错
+* text=auto eol=lf
+*.sh text eol=lf
+Dockerfile text eol=lf
+Makefile text eol=lf
+*.go text eol=lf
+*.vue text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.sql text eol=lf
+*.md text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 图片与压缩包按二进制处理
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.gz binary
