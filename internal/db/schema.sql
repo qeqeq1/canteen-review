@@ -211,8 +211,14 @@ CREATE TABLE IF NOT EXISTS reviews (
     sync_forum_post_id TEXT    NOT NULL DEFAULT '',
     status             TEXT    NOT NULL DEFAULT 'published'
                        CHECK (status IN ('published', 'hidden', 'pending_review')),
+    -- 1 表示该用户对此主体的最新有效评价，只有它计入评分。
+    -- 旧评价保留为 0，仍然展示，标为「第 N 次评价」。
     is_current         INTEGER NOT NULL DEFAULT 1
                        CHECK (is_current IN (0, 1)),
+    -- 该用户对此主体的第几次评价，写入时确定，不随折叠变化
+    user_seq           INTEGER NOT NULL DEFAULT 1 CHECK (user_seq >= 1),
+    -- 点赞数，冗余自 review_likes，避免每次列表都聚合
+    like_count         INTEGER NOT NULL DEFAULT 0 CHECK (like_count >= 0),
     created_at         TEXT    NOT NULL
 );
 
@@ -235,6 +241,23 @@ SELECT *
 FROM reviews
 WHERE status = 'published'
   AND is_current = 1;
+
+-- -------------------------------------------------------------
+-- review_likes：评价点赞
+--
+-- 用途是让被折叠的历史评价有机会重新露出：
+-- 同一作者对该主体的旧评价默认折叠，但点赞数够高时展开。
+-- 一人一条评价只能点一次，取消即删除。
+-- -------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS review_likes (
+    review_id  INTEGER NOT NULL REFERENCES reviews (id) ON DELETE CASCADE,
+    user_id    TEXT    NOT NULL,
+    created_at TEXT    NOT NULL,
+    PRIMARY KEY (review_id, user_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_review_likes_user
+    ON review_likes (user_id, review_id);
 
 -- -------------------------------------------------------------
 -- corrections：学生众包建档与纠错

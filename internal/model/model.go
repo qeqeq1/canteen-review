@@ -80,7 +80,21 @@ type Review struct {
 	Status    string `json:"status"`
 	IsCurrent bool   `json:"is_current"`
 	IsMine    bool   `json:"is_mine"`
+	// 该用户对此主体的第几次评价，从 1 开始
+	UserSeq int `json:"user_seq"`
+	// 点赞数，旧评价点赞达到阈值时会重新展开
+	LikeCount int    `json:"like_count"`
+	LikedByMe bool   `json:"liked_by_me"`
 	CreatedAt string `json:"created_at"`
+}
+
+// ReviewThread 是同一作者对同一主体的评价集合。
+// Items 按时间倒序，第一条为当前评价，其余为追评前的记录。
+// 服务端分组而不是下发用户 ID，避免前台匿名被跨主体串联。
+type ReviewThread struct {
+	Nickname string   `json:"nickname"`
+	IsMine   bool     `json:"is_mine"`
+	Items    []Review `json:"items"`
 }
 
 // ReviewInput 提交评价的入参。主体由请求路径决定，不在请求体中传。

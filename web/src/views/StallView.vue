@@ -13,6 +13,7 @@ import AddDishSheet from '../components/AddDishSheet.vue'
 import PhotoGallery from '../components/PhotoGallery.vue'
 import PhotoLightbox from '../components/PhotoLightbox.vue'
 import RatingChart from '../components/RatingChart.vue'
+import ReviewThread from '../components/ReviewThread.vue'
 import { showToast } from '../utils/toast'
 import {
   floorWindow,
@@ -124,11 +125,29 @@ async function loadReviews(reset) {
       reviews.value = reviews.value.concat(data.items || [])
       reviewPage.value = target
     }
+    // 接口返回的是按作者分组后的评价链，total 是人数
     reviewTotal.value = data.total || 0
   } catch (err) {
     showToast(err.message || '评价加载失败')
   } finally {
     loadingReviews.value = false
+  }
+}
+
+// 点赞用于让被折叠的历史评价重新露出，因此只影响展示，不影响评分
+async function toggleLike(review) {
+  if (!authState.loggedIn) {
+    goLogin(`/stall/${stallId.value}`)
+    return
+  }
+  try {
+    const data = await api(`/api/reviews/${review.id}/like`, {
+      method: review.liked_by_me ? 'DELETE' : 'POST',
+    })
+    review.liked_by_me = !review.liked_by_me
+    review.like_count = data.like_count
+  } catch (err) {
+    showToast(err.message || '操作失败')
   }
 }
 
@@ -196,7 +215,13 @@ function onDishAdded() {
 
 function onReviewSubmitted(data) {
   sheetOpen.value = false
-  showToast(data.pending ? '已提交，审核通过后展示' : '评价已发布')
+  if (!data.pending) {
+    showToast('评价已发布')
+  } else if (data.pending_reason === 'quota') {
+    showToast('今天写太多了，这条需要人工核实')
+  } else {
+    showToast('已提交，审核通过后展示')
+  }
   loadDetail()
   loadReviews(true)
 }
@@ -323,7 +348,7 @@ onMounted(() => {
                 {{ formatScore(stall.rating_score) }}
               </div>
               <div class="mt-1 text-xs text-slate-400">
-                {{ stall.review_count }} 条评价
+                {{ stall.review_count }} 人评价
               </div>
             </div>
           </div>
@@ -511,7 +536,7 @@ onMounted(() => {
       <section class="mt-5">
         <div class="shell flex items-center justify-between px-4">
           <h3 class="text-md font-medium text-slate-700">
-            评价 {{ reviewTotal > 0 ? reviewTotal : '' }}
+            评价 {{ reviewTotal > 0 ? reviewTotal + ' 人' : '' }}
           </h3>
         </div>
 
@@ -533,72 +558,14 @@ onMounted(() => {
         </div>
 
         <div class="shell mt-3 space-y-2.5 px-4">
-          <div
-            v-for="review in reviews"
-            :key="review.id"
-            class="card p-3.5"
-            :class="review.is_current ? '' : 'opacity-70'"
-          >
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <div
-                  class="flex h-7 w-7 items-center justify-center rounded-full bg-canvas text-xs text-slate-500"
-                >
-                  <svg v-if="/^\d/.test(review.nickname || '')" class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.8" /><path d="M5 19.5c1.6-3.3 4.2-5 7-5s5.4 1.7 7 5" stroke-linecap="round" /></svg><template v-else>{{ (review.nickname || '同学').slice(0, 1) }}</template>
-                </div>
-                <span class="text-base text-slate-600">{{ review.nickname }}</span>
-                <span v-if="!review.is_current" class="rounded bg-slate-100 px-1.5 py-0.5 text-2xs text-slate-400">
-                  追评前的记录
-                </span>
-                <span v-if="review.is_mine" class="rounded bg-brand-light px-1.5 py-0.5 text-2xs text-brand-dark">
-                  我的
-                </span>
-              </div>
-              <span class="text-xs text-slate-300">{{ timeAgo(review.created_at) }}</span>
-            </div>
-
-            <div class="mt-2 flex items-center gap-2">
-              <RatingStars :model-value="review.rating" readonly :size="13" />
-              <span v-if="review.dish_name" class="text-xs text-slate-400">
-                {{ review.dish_name }}
-              </span>
-            </div>
-
-            <p v-if="review.content" class="mt-2 text-base leading-relaxed text-slate-700">
-              {{ review.content }}
-            </p>
-
-            <div v-if="review.tags.length" class="mt-2 flex flex-wrap gap-1.5">
-              <TagPill
-                v-for="tag in review.tags"
-                :key="tag"
-                :text="tag"
-                size="xs"
-                :tone="review.rating >= 4 ? 'good' : 'warn'"
-              />
-            </div>
-
-            <div
-              v-if="review.images.length"
-              class="mt-2.5 grid grid-cols-3 gap-1.5"
-              :class="review.images.length === 1 ? 'max-w-[45%]' : ''"
-            >
-              <button
-                v-for="(img, i) in review.images"
-                :key="i"
-                type="button"
-                class="relative h-[104px] overflow-hidden rounded-lg bg-canvas"
-                @click="openReviewImages(review, i)"
-              >
-                <img
-                  :src="img"
-                  alt="评价图片"
-                  loading="lazy"
-                  class="absolute inset-0 h-full w-full object-cover"
-                />
-              </button>
-            </div>
-          </div>
+          <ReviewThread
+            v-for="thread in reviews"
+            :key="thread.items[0].id"
+            :thread="thread"
+            :can-like="authState.loggedIn"
+            @like="toggleLike"
+            @open-images="openReviewImages"
+          />
 
           <div v-if="loadingReviews" class="card h-20 animate-pulse" />
 
@@ -633,7 +600,7 @@ onMounted(() => {
           </div>
         </div>
         <button type="button" class="btn-primary px-6 py-2.5" @click="openReview">
-          {{ myReview ? '修改评价' : '去评价' }}
+          {{ myReview ? '再评一次' : '去评价' }}
         </button>
       </div>
     </div>

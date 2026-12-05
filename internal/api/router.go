@@ -97,6 +97,9 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /api/stalls/{id}/reviews", s.requireAuth(s.createReviewFor("stall")))
 	mux.Handle("POST /api/canteens/{id}/reviews", s.requireAuth(s.createReviewFor("canteen")))
 	mux.Handle("POST /api/dishes/{id}/reviews", s.requireAuth(s.createReviewFor("dish")))
+	// 追评点赞：旧评价点赞够多会重新展开
+	mux.Handle("POST /api/reviews/{id}/like", s.requireAuth(s.handleReviewLike))
+	mux.Handle("DELETE /api/reviews/{id}/like", s.requireAuth(s.handleReviewLike))
 	mux.Handle("GET /api/canteens/{id}/my-review", s.requireAuth(s.myReviewFor("canteen")))
 	mux.Handle("POST /api/stalls/{id}/dishes", s.requireAuth(s.handleCreateDish))
 	mux.Handle("POST /api/dishes/{id}/vote", s.requireAuth(s.handleVoteDish))

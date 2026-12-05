@@ -40,7 +40,7 @@ func (s *Server) listReviewsFor(targetType string) http.HandlerFunc {
 		if claims := auth.ClaimsFrom(r.Context()); claims != nil {
 			viewerID = claims.Sub
 		}
-		items, total, err := s.store.ListReviews(r.Context(), q, viewerID)
+		items, people, records, err := s.store.ListReviews(r.Context(), q, viewerID)
 		if errors.Is(err, store.ErrInvalid) {
 			writeError(w, http.StatusBadRequest, err.Error())
 			return
@@ -51,10 +51,13 @@ func (s *Server) listReviewsFor(targetType string) http.HandlerFunc {
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
-			"items":     items,
-			"total":     total,
-			"page":      q.Page,
-			"page_size": q.PageSize,
+			"items": items,
+			// total 是参与评价的人数，review_total 是评价条数。
+			// 一个人可能留下多条追评，两个数不相等。
+			"total":        people,
+			"review_total": records,
+			"page":         q.Page,
+			"page_size":    q.PageSize,
 		})
 	}
 }
@@ -113,12 +116,28 @@ func (s *Server) createReviewFor(targetType string) http.HandlerFunc {
 		}
 
 		status := "published"
+		reason := ""
 		if needsManualReview(in.Content) {
 			status = "pending_review"
+			reason = "content"
 		}
 
 		target := model.ReviewTarget{Type: targetType, ID: id}
-		reviewID, err := s.store.CreateReview(r.Context(), claims.Sub, claims.Nick, status, target, in)
+
+		// 追评频率超限时仍然保存，转人工核实，不直接拒绝。
+		// 拒绝会丢掉用户刚写完的内容，误伤的代价比放过更高；
+		// 真正的硬上限是上面的小时级限流。
+		dayUsed, weekUsed, err := s.store.ReviewQuota(r.Context(), claims.Sub, target)
+		if err != nil {
+			log.Printf("统计评价频率失败: %v", err)
+		} else if dayUsed >= store.ReviewDailyLimit || weekUsed >= store.ReviewWeeklyLimit {
+			if status != "pending_review" {
+				status = "pending_review"
+				reason = "quota"
+			}
+		}
+
+		reviewID, seq, err := s.store.CreateReview(r.Context(), claims.Sub, claims.Nick, status, target, in)
 		if errors.Is(err, store.ErrNotFound) {
 			writeError(w, http.StatusNotFound, "评价对象不存在")
 			return
@@ -132,7 +151,6 @@ func (s *Server) createReviewFor(targetType string) http.HandlerFunc {
 			writeError(w, http.StatusInternalServerError, "提交失败，请重试")
 			return
 		}
-
 		review, err := s.store.GetReview(r.Context(), reviewID)
 		if err != nil {
 			log.Printf("读取刚写入的评价失败: %v", err)
@@ -147,8 +165,10 @@ func (s *Server) createReviewFor(targetType string) http.HandlerFunc {
 		}
 
 		writeJSON(w, http.StatusCreated, map[string]any{
-			"review":  review,
-			"pending": status == "pending_review",
+			"review":         review,
+			"pending":        status == "pending_review",
+			"pending_reason": reason,
+			"seq":            seq,
 		})
 	}
 }
@@ -175,6 +195,50 @@ func (s *Server) myReviewFor(targetType string) http.HandlerFunc {
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"review": review})
 	}
+}
+
+// handleReviewLike 处理点赞与取消点赞。
+// 用途是让被折叠的历史追评有机会重新露出，因此不限制总量。
+func (s *Server) handleReviewLike(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(r)
+	if !ok {
+		writeError(w, http.StatusBadRequest, "评价 ID 无效")
+		return
+	}
+	claims := auth.ClaimsFrom(r.Context())
+	if claims == nil {
+		writeError(w, http.StatusUnauthorized, "请先登录")
+		return
+	}
+
+	var (
+		count int
+		err   error
+		liked = r.Method == http.MethodPost
+	)
+	if liked {
+		count, err = s.store.LikeReview(r.Context(), id, claims.Sub)
+	} else {
+		count, err = s.store.UnlikeReview(r.Context(), id, claims.Sub)
+	}
+
+	if errors.Is(err, store.ErrNotFound) {
+		writeError(w, http.StatusNotFound, "评价不存在")
+		return
+	}
+	if errors.Is(err, store.ErrInvalid) {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if err != nil {
+		log.Printf("点赞操作失败: %v", err)
+		writeError(w, http.StatusInternalServerError, "操作失败")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"like_count": count,
+		"liked":      liked,
+	})
 }
 
 func (s *Server) handleVoteDish(w http.ResponseWriter, r *http.Request) {

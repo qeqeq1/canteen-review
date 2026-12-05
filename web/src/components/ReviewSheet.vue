@@ -48,7 +48,15 @@ const endpoint = computed(() => {
 const heading = computed(() => {
   const noun =
     props.targetType === 'canteen' ? '这个食堂' : props.targetType === 'dish' ? '这道菜' : '这个窗口'
-  return isEdit.value ? `修改我对${noun}的评价` : `评价${noun}`
+  return isEdit.value ? `再评一次${noun}` : `评价${noun}`
+})
+
+// 追评链：再次提交不覆盖旧评价，而是在链上追加一条。
+// 因此表单每次都是空的，只提示上一次的态度和即将写入的序号。
+const previousHint = computed(() => {
+  const p = props.existing
+  if (!p) return ''
+  return `上次 ${p.rating} 星，本次记为第 ${(p.user_seq || 1) + 1} 次评价`
 })
 
 const placeholder = computed(() => {
@@ -64,15 +72,13 @@ watch(
     error.value = ''
     submitting.value = false
     uploading.value = false
-    const e = props.existing
-    rating.value = e ? e.rating : 0
-    selected.value = e ? [...(e.tags || [])] : []
-    content.value = e ? e.content || '' : ''
-    images.value = e ? [...(e.images || [])] : []
-    // 金额库里存分，界面上按元编辑
-    amountYuan.value = e && e.amount > 0 ? String(e.amount / 100) : ''
-    // 编辑已有评价时不再重复同步，避免论坛出现重复帖
-    syncForum.value = !e && metaState.forumEnabled
+    // 每次都是新增，不复用上一次的内容，避免误以为是修改而覆盖原意
+    rating.value = 0
+    selected.value = []
+    content.value = ''
+    images.value = []
+    amountYuan.value = ''
+    syncForum.value = metaState.forumEnabled
   }
 )
 
@@ -179,6 +185,9 @@ async function submit() {
               <h3 class="text-lg font-semibold text-slate-800">{{ heading }}</h3>
               <p v-if="targetName" class="mt-0.5 text-sm text-slate-400">
                 {{ targetName }}
+              </p>
+              <p v-if="previousHint" class="mt-0.5 text-xs text-slate-400">
+                {{ previousHint }}
               </p>
             </div>
             <button
@@ -320,7 +329,7 @@ async function submit() {
               {{ submitting ? '提交中' : authState.loggedIn ? '提交评价' : '登录后提交' }}
             </button>
             <p class="mt-2 text-center text-xs text-slate-400">
-              同一对象的新评价会替换旧评价计入评分
+              新评价计入评分，先前的记录保留在下方
             </p>
           </div>
         </div>

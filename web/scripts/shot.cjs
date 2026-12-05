@@ -101,7 +101,7 @@ async function clickByText(page, texts) {
   await sleep(600)
   await page.goto(BASE + '/#/stall/1', { waitUntil: 'networkidle2' })
   await sleep(1400)
-  await clickByText(page, ['去评价', '修改评价'])
+  await clickByText(page, ['去评价', '再评一次'])
   await sleep(900)
   await page.screenshot({ path: file('07-review-sheet.png') })
 

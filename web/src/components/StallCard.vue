@@ -43,7 +43,7 @@ const inactive = computed(() => props.stall.status !== 'active')
             {{ formatScore(stall.rating_score) }}
           </span>
           <span class="text-sm text-slate-400">
-            {{ stall.review_count > 0 ? `${stall.review_count} 条评价` : '还没有评价' }}
+            {{ stall.review_count > 0 ? `${stall.review_count} 人评价` : '还没有评价' }}
           </span>
         </div>
 

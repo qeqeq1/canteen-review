@@ -110,6 +110,40 @@ func Migrate(conn *sql.DB) error {
 			return err
 		}
 	}
+	if err := backfillUserSeq(conn); err != nil {
+		return err
+	}
+	return nil
+}
+
+// backfillUserSeq 为旧数据补算「第几次评价」。
+//
+// 新增 user_seq 列时默认值为 1，历史记录全部落在 1 上。
+// 只要还存在「同一用户同一主体有多条、且序号都是 1」的分组，就说明没补过。
+// 已补过的库不会再进入 UPDATE，避免每次启动全表重写。
+func backfillUserSeq(conn *sql.DB) error {
+	var pending int
+	if err := conn.QueryRow(
+		`SELECT COUNT(*) FROM (
+		     SELECT 1 FROM reviews
+		     GROUP BY user_id, target_type, target_id
+		     HAVING COUNT(*) > 1 AND MAX(user_seq) = 1)`).Scan(&pending); err != nil {
+		return fmt.Errorf("检查评价序号失败: %w", err)
+	}
+	if pending == 0 {
+		return nil
+	}
+	if _, err := conn.Exec(
+		`UPDATE reviews SET user_seq = (
+		     SELECT COUNT(*) FROM reviews AS p
+		     WHERE p.user_id = reviews.user_id
+		       AND p.target_type = reviews.target_type
+		       AND p.target_id = reviews.target_id
+		       AND (p.created_at < reviews.created_at
+		            OR (p.created_at = reviews.created_at AND p.id <= reviews.id))
+		 )`); err != nil {
+		return fmt.Errorf("补算评价序号失败: %w", err)
+	}
 	return nil
 }
 
@@ -164,6 +198,8 @@ func ensureColumns(conn *sql.DB) error {
 		{"dishes", "top_tags", "top_tags TEXT NOT NULL DEFAULT '[]'"},
 		{"reviews", "amount", "amount INTEGER NOT NULL DEFAULT 0"},
 		{"stalls", "avg_price_sample", "avg_price_sample INTEGER NOT NULL DEFAULT 0"},
+		{"reviews", "user_seq", "user_seq INTEGER NOT NULL DEFAULT 1"},
+		{"reviews", "like_count", "like_count INTEGER NOT NULL DEFAULT 0"},
 	}
 	for _, item := range needed {
 		cols, err := columnsOf(conn, item.table)
