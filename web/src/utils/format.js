@@ -63,3 +63,17 @@ export function floorWindow(stall) {
   if (stall.window_no) parts.push(stall.window_no)
   return parts.join(' ')
 }
+
+// 负面标签单独着色。聚合出来的 top_tags 不带情感极性，
+// 如果一律用绿色，"偏咸"会和"好吃"看起来一样。
+const NEGATIVE_TAGS = new Set([
+  '偏咸', '偏辣', '偏油', '太清淡', '分量少', '偏贵', '排队久', '难吃',
+  '一般', '有点吵', '桌面油腻', '通风差', '找不到座', '太贵', '很少',
+  '不会再来', '态度差', '肉给得少',
+])
+
+export function tagTone(text, score) {
+  if (NEGATIVE_TAGS.has(text)) return 'warn'
+  if (Number(score) >= 3.6) return 'good'
+  return 'neutral'
+}

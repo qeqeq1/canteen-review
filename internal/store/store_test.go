@@ -102,25 +102,27 @@ func TestSameUserReviewFoldsOldOne(t *testing.T) {
 		t.Fatalf("同一用户只能计入 1 条，实际 %d", st.ReviewCount)
 	}
 
+	// 时间线只给当前版本，条数与评分用的有效条数一致
 	items, total, err := s.ListReviews(ctx,
 		model.ReviewQuery{TargetType: "stall", TargetID: stallID}, "u1")
 	if err != nil {
 		t.Fatalf("查询评价失败: %v", err)
 	}
-	if total != 2 || len(items) != 2 {
-		t.Fatalf("应保留 2 条历史记录，实际 total=%d len=%d", total, len(items))
+	if total != 1 || len(items) != 1 {
+		t.Fatalf("时间线应只有 1 条当前评价，实际 total=%d len=%d", total, len(items))
 	}
-	current := 0
-	for _, it := range items {
-		if it.IsCurrent {
-			current++
-			if it.Rating != 1 {
-				t.Fatalf("当前评价应为最新的 1 星，实际 %d", it.Rating)
-			}
-		}
+	if items[0].Rating != 1 || !items[0].IsCurrent {
+		t.Fatalf("应返回最新的 1 星评价，实际 %+v", items[0])
 	}
-	if current != 1 {
-		t.Fatalf("当前评价应只有 1 条，实际 %d", current)
+
+	// 旧记录仍保留在库里，只是标记为折叠
+	var folded int
+	if err := s.Conn().QueryRow(
+		`SELECT COUNT(*) FROM reviews WHERE is_current = 0`).Scan(&folded); err != nil {
+		t.Fatalf("统计折叠记录失败: %v", err)
+	}
+	if folded != 1 {
+		t.Fatalf("应有 1 条折叠记录，实际 %d", folded)
 	}
 }
 

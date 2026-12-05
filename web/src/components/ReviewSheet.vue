@@ -310,17 +310,19 @@ async function submit() {
 
           <p v-if="error" class="mt-3 text-[13px] text-warn">{{ error }}</p>
 
-          <button type="button" class="btn-primary mt-5 w-full" :disabled="!canSubmit" @click="submit">
-            <span
-              v-if="submitting"
-              class="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
-            />
-            {{ submitting ? '提交中' : authState.loggedIn ? '提交评价' : '登录后提交' }}
-          </button>
-
-          <p class="mt-3 text-center text-[11px] text-slate-400">
-            同一对象的新评价会替换旧评价计入评分，历史记录仍保留
-          </p>
+          <!-- 提交区吸底：内容多时不必滚到底才能提交 -->
+          <div class="sticky bottom-0 -mx-5 mt-5 border-t border-line bg-card px-5 pb-1 pt-3">
+            <button type="button" class="btn-primary w-full" :disabled="!canSubmit" @click="submit">
+              <span
+                v-if="submitting"
+                class="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+              />
+              {{ submitting ? '提交中' : authState.loggedIn ? '提交评价' : '登录后提交' }}
+            </button>
+            <p class="mt-2 text-center text-[11px] text-slate-400">
+              同一对象的新评价会替换旧评价计入评分
+            </p>
+          </div>
         </div>
       </div>
     </Transition>

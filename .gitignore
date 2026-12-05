@@ -9,3 +9,6 @@
 *.db-shm
 .env
 .DS_Store
+/shots/
+/.tmp_*
+/web/.tmp_*

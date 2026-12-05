@@ -12,6 +12,7 @@ import CorrectionSheet from '../components/CorrectionSheet.vue'
 import AddDishSheet from '../components/AddDishSheet.vue'
 import {
   floorWindow,
+  tagTone,
   formatPrice,
   formatScore,
   needsStatusBanner,
@@ -305,7 +306,10 @@ onMounted(() => {
               </h2>
             </div>
             <div class="shrink-0 text-right">
-              <div class="text-[26px] font-semibold leading-none text-star">
+              <div
+                class="text-[26px] font-semibold leading-none"
+                :class="stall.rating_score > 0 ? 'text-star' : 'text-slate-300'"
+              >
                 {{ formatScore(stall.rating_score) }}
               </div>
               <div class="mt-1 text-[11px] text-slate-400">
@@ -324,7 +328,7 @@ onMounted(() => {
               v-for="tag in stall.top_tags"
               :key="tag"
               :text="tag"
-              :tone="stall.rating_score >= 4 ? 'good' : 'warn'"
+              :tone="tagTone(tag, stall.rating_score)"
             />
           </div>
         </div>
@@ -494,7 +498,7 @@ onMounted(() => {
                 <div
                   class="flex h-7 w-7 items-center justify-center rounded-full bg-canvas text-[11px] text-slate-500"
                 >
-                  {{ (review.nickname || '同学').slice(0, 1) }}
+                  <svg v-if="/^\d/.test(review.nickname || '')" class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.8" /><path d="M5 19.5c1.6-3.3 4.2-5 7-5s5.4 1.7 7 5" stroke-linecap="round" /></svg><template v-else>{{ (review.nickname || '同学').slice(0, 1) }}</template>
                 </div>
                 <span class="text-[13px] text-slate-600">{{ review.nickname }}</span>
                 <span v-if="!review.is_current" class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-400">

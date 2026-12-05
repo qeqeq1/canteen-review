@@ -55,7 +55,12 @@ func (s *Store) ListReviews(ctx context.Context, q model.ReviewQuery, viewerID s
 		return nil, 0, fmt.Errorf("%w: 未知评价主体 %s", ErrInvalid, q.TargetType)
 	}
 
-	where := []string{"r.target_type = ?", "r.target_id = ?", "r.status = 'published'"}
+	// 只返回当前版本的评价：被追评折叠的旧记录仍留在库里，
+	// 但不进时间线，否则标题的条数会和评分用的有效条数对不上。
+	where := []string{
+		"r.target_type = ?", "r.target_id = ?",
+		"r.status = 'published'", "r.is_current = 1",
+	}
 	args := []any{q.TargetType, q.TargetID}
 
 	if q.Filter == "with_image" {

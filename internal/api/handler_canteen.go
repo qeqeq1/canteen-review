@@ -40,6 +40,10 @@ func (s *Server) handleGetCanteen(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// 表里的 stall_count 只在列表接口由子查询算出，
+	// 详情接口用窗口列表的真实条数填充，避免显示 0
+	canteen.StallCount = total
+
 	writeJSON(w, http.StatusOK, map[string]any{
 		"canteen":     canteen,
 		"stalls":      stalls,

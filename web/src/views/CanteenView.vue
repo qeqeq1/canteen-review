@@ -8,7 +8,7 @@ import TagPill from '../components/TagPill.vue'
 import StallCard from '../components/StallCard.vue'
 import EmptyState from '../components/EmptyState.vue'
 import ReviewSheet from '../components/ReviewSheet.vue'
-import { formatScore, timeAgo } from '../utils/format'
+import { formatScore, tagTone, timeAgo } from '../utils/format'
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -163,7 +163,10 @@ onMounted(() => {
               </div>
             </div>
             <div class="shrink-0 text-right">
-              <div class="text-[26px] font-semibold leading-none text-star">
+              <div
+                class="text-[26px] font-semibold leading-none"
+                :class="canteen.rating_score > 0 ? 'text-star' : 'text-slate-300'"
+              >
                 {{ formatScore(canteen.rating_score) }}
               </div>
               <div class="mt-1 text-[11px] text-slate-400">
@@ -182,7 +185,7 @@ onMounted(() => {
               v-for="tag in canteen.top_tags"
               :key="tag"
               :text="tag"
-              :tone="canteen.rating_score >= 4 ? 'good' : 'warn'"
+              :tone="tagTone(tag, canteen.rating_score)"
             />
           </div>
 
@@ -228,7 +231,7 @@ onMounted(() => {
                 <div
                   class="flex h-7 w-7 items-center justify-center rounded-full bg-canvas text-[11px] text-slate-500"
                 >
-                  {{ (review.nickname || '同学').slice(0, 1) }}
+                  <svg v-if="/^\d/.test(review.nickname || '')" class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.8" /><path d="M5 19.5c1.6-3.3 4.2-5 7-5s5.4 1.7 7 5" stroke-linecap="round" /></svg><template v-else>{{ (review.nickname || '同学').slice(0, 1) }}</template>
                 </div>
                 <span class="text-[13px] text-slate-600">{{ review.nickname }}</span>
                 <span

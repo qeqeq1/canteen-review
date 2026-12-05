@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import RatingStars from './RatingStars.vue'
 import TagPill from './TagPill.vue'
-import { formatPrice, formatScore, floorWindow, statusLabel } from '../utils/format'
+import { formatPrice, formatScore, floorWindow, statusLabel, tagTone } from '../utils/format'
 
 const props = defineProps({
   stall: { type: Object, required: true },
@@ -36,7 +36,10 @@ const inactive = computed(() => props.stall.status !== 'active')
 
         <div class="mt-2 flex items-center gap-2">
           <RatingStars :model-value="stall.rating_score" readonly :size="14" />
-          <span class="text-[15px] font-semibold text-star">
+          <span
+            class="text-[15px] font-semibold"
+            :class="stall.rating_score > 0 ? 'text-star' : 'text-slate-300'"
+          >
             {{ formatScore(stall.rating_score) }}
           </span>
           <span class="text-[12px] text-slate-400">
@@ -56,7 +59,7 @@ const inactive = computed(() => props.stall.status !== 'active')
             :key="tag"
             :text="tag"
             size="xs"
-            :tone="stall.status === 'active' ? 'good' : 'neutral'"
+            :tone="tagTone(tag, stall.rating_score)"
           />
         </div>
       </div>
