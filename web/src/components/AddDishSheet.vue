@@ -74,8 +74,8 @@ async function submit() {
 
           <div class="flex items-start justify-between">
             <div>
-              <h3 class="text-[16px] font-semibold text-slate-800">补充一道菜</h3>
-              <p class="mt-0.5 text-[12px] text-slate-400">
+              <h3 class="text-lg font-semibold text-slate-800">补充一道菜</h3>
+              <p class="mt-0.5 text-sm text-slate-400">
                 加了之后别人就能给它打分
               </p>
             </div>
@@ -97,7 +97,7 @@ async function submit() {
               type="text"
               maxlength="20"
               placeholder="菜名，如 水煮肉片"
-              class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-[14px] outline-none focus:border-brand/50"
+              class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-md outline-none focus:border-brand/50"
             />
             <div class="flex items-center gap-2">
               <input
@@ -107,13 +107,13 @@ async function submit() {
                 min="0"
                 step="0.5"
                 placeholder="价格"
-                class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-[14px] outline-none focus:border-brand/50"
+                class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-md outline-none focus:border-brand/50"
               />
-              <span class="shrink-0 text-[13px] text-slate-400">元</span>
+              <span class="shrink-0 text-base text-slate-400">元</span>
             </div>
           </div>
 
-          <p v-if="error" class="mt-3 text-[13px] text-warn">{{ error }}</p>
+          <p v-if="error" class="mt-3 text-base text-warn">{{ error }}</p>
 
           <button
             type="button"

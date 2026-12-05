@@ -246,12 +246,12 @@ onMounted(() => {
             <path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </button>
-        <h1 class="text-[15px] font-medium text-slate-700">
+        <h1 class="text-md font-medium text-slate-700">
           {{ stall ? stall.name : '窗口详情' }}
         </h1>
         <button
           type="button"
-          class="-mr-1.5 rounded-full px-2 py-1.5 text-[12px] text-slate-500 active:bg-slate-100"
+          class="-mr-1.5 rounded-full px-2 py-1.5 text-sm text-slate-500 active:bg-slate-100"
           @click="correctionOpen = true"
         >
           报错
@@ -290,7 +290,7 @@ onMounted(() => {
             <circle cx="12" cy="12" r="8.5" />
             <path d="M12 8v5M12 16.2v.2" stroke-linecap="round" />
           </svg>
-          <div class="text-[12px] leading-snug text-warn">
+          <div class="text-sm leading-snug text-warn">
             <span class="font-medium">{{ statusLabel(stall.status) }}</span>
             <span v-if="stall.status_note" class="ml-1">{{ stall.status_note }}</span>
           </div>
@@ -302,7 +302,7 @@ onMounted(() => {
         <div class="card p-4">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-slate-400">
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400">
                 <RouterLink
                   :to="`/canteen/${stall.canteen_id}`"
                   class="underline decoration-line underline-offset-2"
@@ -311,18 +311,18 @@ onMounted(() => {
                 </RouterLink>
                 <span v-if="locationText">{{ locationText }}</span>
               </div>
-              <h2 class="mt-1 text-[20px] font-semibold text-slate-800">
+              <h2 class="mt-1 text-xl font-semibold text-slate-800">
                 {{ stall.name }}
               </h2>
             </div>
             <div class="shrink-0 text-right">
               <div
-                class="text-[26px] font-semibold leading-none"
+                class="text-3xl font-semibold leading-none"
                 :class="stall.rating_score > 0 ? 'text-star' : 'text-slate-300'"
               >
                 {{ formatScore(stall.rating_score) }}
               </div>
-              <div class="mt-1 text-[11px] text-slate-400">
+              <div class="mt-1 text-xs text-slate-400">
                 {{ stall.review_count }} 条评价
               </div>
             </div>
@@ -330,8 +330,8 @@ onMounted(() => {
 
           <div class="mt-3 flex items-center gap-2">
             <RatingStars :model-value="stall.rating_score" readonly :size="15" />
-            <span class="text-[13px] text-slate-500">{{ formatPrice(stall.avg_price) }}</span>
-            <span v-if="stall.avg_price_sample > 0" class="text-[11px] text-slate-300">
+            <span class="text-base text-slate-500">{{ formatPrice(stall.avg_price) }}</span>
+            <span v-if="stall.avg_price_sample > 0" class="text-xs text-slate-300">
               {{ stall.avg_price_sample }} 人上报
             </span>
           </div>
@@ -359,15 +359,15 @@ onMounted(() => {
       <!-- 菜品红黑榜 -->
       <section class="mt-4">
         <div class="shell flex items-center justify-between px-4">
-          <h3 class="text-[14px] font-medium text-slate-700">菜品红黑榜</h3>
-          <span class="text-[11px] text-slate-400">一人一菜一票</span>
+          <h3 class="text-md font-medium text-slate-700">菜品红黑榜</h3>
+          <span class="text-xs text-slate-400">一人一菜一票</span>
         </div>
 
         <div
           v-if="!recommendDishes.length && !avoidDishes.length"
           class="shell mt-2 px-4"
         >
-          <div class="card px-4 py-3 text-[12px] leading-snug text-slate-400">
+          <div class="card px-4 py-3 text-sm leading-snug text-slate-400">
             <template v-if="dishes.length === 0">
               还没有菜品记录，加一道就能给它打分。
             </template>
@@ -376,7 +376,7 @@ onMounted(() => {
             </template>
             <button
               type="button"
-              class="mt-2 rounded-lg bg-canvas px-3 py-1.5 text-[12px] text-slate-500"
+              class="mt-2 rounded-lg bg-canvas px-3 py-1.5 text-sm text-slate-500"
               @click="addDishOpen = true"
             >
               补充一道菜
@@ -385,7 +385,7 @@ onMounted(() => {
         </div>
 
         <div v-if="recommendDishes.length" class="mt-2">
-          <div class="shell px-4 text-[11px] text-brand-dark">推荐</div>
+          <div class="shell px-4 text-xs text-brand-dark">推荐</div>
           <div class="no-scrollbar mt-1.5 flex gap-2.5 overflow-x-auto px-4 pb-1">
             <div
               v-for="dish in recommendDishes"
@@ -404,19 +404,19 @@ onMounted(() => {
                   <path d="M4 10h16M6 10a6 6 0 0112 0M5 10v6a2 2 0 002 2h10a2 2 0 002-2v-6" stroke-linecap="round" />
                 </svg>
               </div>
-              <div class="truncate text-[14px] font-medium text-slate-800">{{ dish.name }}</div>
+              <div class="truncate text-md font-medium text-slate-800">{{ dish.name }}</div>
               <div class="mt-0.5 flex items-center gap-1.5">
-                <span class="text-[12px] text-slate-400">{{ formatPrice(dish.price) }}</span>
+                <span class="text-sm text-slate-400">{{ formatPrice(dish.price) }}</span>
                 <template v-if="dish.review_count > 0">
                   <RatingStars :model-value="dish.rating_score" readonly :size="10" />
-                  <span class="text-[11px] text-star">{{ formatScore(dish.rating_score) }}</span>
+                  <span class="text-xs text-star">{{ formatScore(dish.rating_score) }}</span>
                 </template>
-                <span v-else class="text-[11px] text-slate-300">未评分</span>
+                <span v-else class="text-xs text-slate-300">未评分</span>
               </div>
               <div class="mt-2 flex items-center gap-1.5">
                 <button
                   type="button"
-                  class="flex-1 rounded-lg py-1.5 text-[12px] transition-colors"
+                  class="flex-1 rounded-lg py-1.5 text-sm transition-colors"
                   :class="
                     dishVoteOf(dish) === 'up'
                       ? 'bg-brand text-white'
@@ -428,7 +428,7 @@ onMounted(() => {
                 </button>
                 <button
                   type="button"
-                  class="rounded-lg bg-canvas px-2 py-1.5 text-[12px] text-slate-400"
+                  class="rounded-lg bg-canvas px-2 py-1.5 text-sm text-slate-400"
                   @click="voteDish(dish, 'down')"
                 >
                   {{ dish.avoid_count }}
@@ -436,7 +436,7 @@ onMounted(() => {
               </div>
               <button
                 type="button"
-                class="mt-1.5 w-full rounded-lg py-1 text-[11px] text-slate-400 active:bg-canvas"
+                class="mt-1.5 w-full rounded-lg py-1 text-xs text-slate-400 active:bg-canvas"
                 @click="openDishReview(dish)"
               >
                 评这道菜
@@ -446,7 +446,7 @@ onMounted(() => {
         </div>
 
         <div v-if="avoidDishes.length" class="mt-3">
-          <div class="shell px-4 text-[11px] text-warn">避雷</div>
+          <div class="shell px-4 text-xs text-warn">避雷</div>
           <div class="no-scrollbar mt-1.5 flex gap-2.5 overflow-x-auto px-4 pb-1">
             <div
               v-for="dish in avoidDishes"
@@ -465,19 +465,19 @@ onMounted(() => {
                   <path d="M4 10h16M6 10a6 6 0 0112 0M5 10v6a2 2 0 002 2h10a2 2 0 002-2v-6" stroke-linecap="round" />
                 </svg>
               </div>
-              <div class="truncate text-[14px] font-medium text-slate-800">{{ dish.name }}</div>
+              <div class="truncate text-md font-medium text-slate-800">{{ dish.name }}</div>
               <div class="mt-0.5 flex items-center gap-1.5">
-                <span class="text-[12px] text-slate-400">{{ formatPrice(dish.price) }}</span>
+                <span class="text-sm text-slate-400">{{ formatPrice(dish.price) }}</span>
                 <template v-if="dish.review_count > 0">
                   <RatingStars :model-value="dish.rating_score" readonly :size="10" />
-                  <span class="text-[11px] text-star">{{ formatScore(dish.rating_score) }}</span>
+                  <span class="text-xs text-star">{{ formatScore(dish.rating_score) }}</span>
                 </template>
-                <span v-else class="text-[11px] text-slate-300">未评分</span>
+                <span v-else class="text-xs text-slate-300">未评分</span>
               </div>
               <div class="mt-2 flex items-center gap-1.5">
                 <button
                   type="button"
-                  class="flex-1 rounded-lg py-1.5 text-[12px] transition-colors"
+                  class="flex-1 rounded-lg py-1.5 text-sm transition-colors"
                   :class="
                     dishVoteOf(dish) === 'down'
                       ? 'bg-warn text-white'
@@ -489,7 +489,7 @@ onMounted(() => {
                 </button>
                 <button
                   type="button"
-                  class="rounded-lg bg-canvas px-2 py-1.5 text-[12px] text-slate-400"
+                  class="rounded-lg bg-canvas px-2 py-1.5 text-sm text-slate-400"
                   @click="voteDish(dish, 'up')"
                 >
                   {{ dish.recommend_count }}
@@ -497,7 +497,7 @@ onMounted(() => {
               </div>
               <button
                 type="button"
-                class="mt-1.5 w-full rounded-lg py-1 text-[11px] text-slate-400 active:bg-canvas"
+                class="mt-1.5 w-full rounded-lg py-1 text-xs text-slate-400 active:bg-canvas"
                 @click="openDishReview(dish)"
               >
                 评这道菜
@@ -510,7 +510,7 @@ onMounted(() => {
       <!-- 评价 -->
       <section class="mt-5">
         <div class="shell flex items-center justify-between px-4">
-          <h3 class="text-[14px] font-medium text-slate-700">
+          <h3 class="text-md font-medium text-slate-700">
             评价 {{ reviewTotal > 0 ? reviewTotal : '' }}
           </h3>
         </div>
@@ -520,10 +520,10 @@ onMounted(() => {
             v-for="f in filters"
             :key="f.key"
             type="button"
-            class="whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] transition-colors"
+            class="whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition-colors"
             :class="
               filter === f.key
-                ? 'bg-slate-800 text-white'
+                ? 'bg-inverse text-on-inverse'
                 : 'border border-line bg-card text-slate-500'
             "
             @click="chooseFilter(f.key)"
@@ -542,29 +542,29 @@ onMounted(() => {
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <div
-                  class="flex h-7 w-7 items-center justify-center rounded-full bg-canvas text-[11px] text-slate-500"
+                  class="flex h-7 w-7 items-center justify-center rounded-full bg-canvas text-xs text-slate-500"
                 >
                   <svg v-if="/^\d/.test(review.nickname || '')" class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.8" /><path d="M5 19.5c1.6-3.3 4.2-5 7-5s5.4 1.7 7 5" stroke-linecap="round" /></svg><template v-else>{{ (review.nickname || '同学').slice(0, 1) }}</template>
                 </div>
-                <span class="text-[13px] text-slate-600">{{ review.nickname }}</span>
-                <span v-if="!review.is_current" class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-400">
+                <span class="text-base text-slate-600">{{ review.nickname }}</span>
+                <span v-if="!review.is_current" class="rounded bg-slate-100 px-1.5 py-0.5 text-2xs text-slate-400">
                   追评前的记录
                 </span>
-                <span v-if="review.is_mine" class="rounded bg-brand-light px-1.5 py-0.5 text-[10px] text-brand-dark">
+                <span v-if="review.is_mine" class="rounded bg-brand-light px-1.5 py-0.5 text-2xs text-brand-dark">
                   我的
                 </span>
               </div>
-              <span class="text-[11px] text-slate-300">{{ timeAgo(review.created_at) }}</span>
+              <span class="text-xs text-slate-300">{{ timeAgo(review.created_at) }}</span>
             </div>
 
             <div class="mt-2 flex items-center gap-2">
               <RatingStars :model-value="review.rating" readonly :size="13" />
-              <span v-if="review.dish_name" class="text-[11px] text-slate-400">
+              <span v-if="review.dish_name" class="text-xs text-slate-400">
                 {{ review.dish_name }}
               </span>
             </div>
 
-            <p v-if="review.content" class="mt-2 text-[13.5px] leading-relaxed text-slate-700">
+            <p v-if="review.content" class="mt-2 text-base leading-relaxed text-slate-700">
               {{ review.content }}
             </p>
 
@@ -611,7 +611,7 @@ onMounted(() => {
           <button
             v-if="reviews.length > 0 && reviews.length < reviewTotal"
             type="button"
-            class="w-full py-3 text-[13px] text-slate-400"
+            class="w-full py-3 text-base text-slate-400"
             :disabled="loadingReviews"
             @click="loadReviews(false)"
           >
@@ -628,7 +628,7 @@ onMounted(() => {
     >
       <div class="shell flex items-center gap-3 px-4 py-3">
         <div class="min-w-0 flex-1">
-          <div class="truncate text-[12px] text-slate-400">
+          <div class="truncate text-sm text-slate-400">
             {{ myReview ? '你已经评价过这个窗口' : '吃过就来说一句' }}
           </div>
         </div>

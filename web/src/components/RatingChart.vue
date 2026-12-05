@@ -25,14 +25,14 @@ const rows = computed(() =>
 <template>
   <div v-if="total > 0" class="space-y-1.5">
     <div v-for="row in rows" :key="row.star" class="flex items-center gap-2">
-      <span class="w-6 shrink-0 text-[11px] text-slate-400">{{ row.star }} 星</span>
+      <span class="w-6 shrink-0 text-xs text-slate-400">{{ row.star }} 星</span>
       <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-canvas">
         <div
           class="h-full rounded-full bg-star transition-all"
           :style="{ width: row.percent + '%' }"
         />
       </div>
-      <span class="w-8 shrink-0 text-right text-[11px] text-slate-400">{{ row.count }}</span>
+      <span class="w-8 shrink-0 text-right text-xs text-slate-400">{{ row.count }}</span>
     </div>
   </div>
 </template>

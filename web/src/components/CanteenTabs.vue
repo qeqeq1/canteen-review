@@ -32,7 +32,7 @@ function pickCampus(name) {
         v-for="name in campuses"
         :key="name"
         type="button"
-        class="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] transition-colors"
+        class="whitespace-nowrap rounded-full px-3.5 py-1.5 text-base transition-colors"
         :class="
           campus === name
             ? 'bg-brand text-white'
@@ -47,10 +47,10 @@ function pickCampus(name) {
     <div class="no-scrollbar flex gap-2 overflow-x-auto">
       <button
         type="button"
-        class="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] transition-colors"
+        class="whitespace-nowrap rounded-full px-3.5 py-1.5 text-base transition-colors"
         :class="
           canteenId === 0
-            ? 'bg-slate-800 text-white'
+            ? 'bg-inverse text-on-inverse'
             : 'bg-card text-slate-500 border border-line'
         "
         @click="emit('update:canteenId', 0)"
@@ -61,10 +61,10 @@ function pickCampus(name) {
         v-for="c in visibleCanteens"
         :key="c.id"
         type="button"
-        class="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] transition-colors"
+        class="whitespace-nowrap rounded-full px-3.5 py-1.5 text-base transition-colors"
         :class="
           canteenId === c.id
-            ? 'bg-slate-800 text-white'
+            ? 'bg-inverse text-on-inverse'
             : 'bg-card text-slate-500 border border-line'
         "
         @click="emit('update:canteenId', c.id)"

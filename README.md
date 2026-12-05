@@ -544,6 +544,63 @@ X-Internal-Secret: <FORUM_INTERNAL_SECRET>
 
 论坛返回 `{"post_id": 123}`（允许包在 `data` 内），服务端把帖子 ID 写回 `sync_forum_post_id`。超时、非 2xx、响应缺少 `post_id` 都只记录日志，不影响评价本身。
 
+## 设计令牌
+
+颜色与字号都收敛成了令牌，定义在 `web/src/style.css` 的 `:root` 与 `web/tailwind.config.js`。
+
+### 颜色
+
+颜色以 RGB 三元组存放，Tailwind 用 `rgb(var(--x) / <alpha-value>)` 引用，因此 `bg-card/95` 这类透明度修饰符照常可用。
+
+| 变量 | 用途 |
+| --- | --- |
+| `--canvas` `--card` `--line` | 页面底色、卡片底色、描边 |
+| `--brand` `--brand-light` `--brand-dark` | 主品牌色及其浅深变体 |
+| `--warn` `--warn-light` | 警示与避雷标签 |
+| `--star` | 评分星 |
+| `--inverse` `--on-inverse` | 反色块与其上文字，用于选中态胶囊、浮层按钮、轻提示 |
+| `--slate-50` 到 `--slate-950` | 接管 Tailwind 默认中性色阶 |
+
+`--inverse` 这一组是必需的。此前选中态写成 `bg-slate-800 text-white`，浅色下是深底白字，深色下 `slate-800` 变浅、`white` 不变，直接变成白底白字。
+
+### 字号
+
+九档刻度，覆盖 Tailwind 默认值：
+
+| 类名 | 字号 | 典型用途 |
+| --- | --- | --- |
+| `text-2xs` | 10px | 角标、计数 |
+| `text-xs` | 11px | 时间、次要说明 |
+| `text-sm` | 12px | 标签、辅助信息 |
+| `text-base` | 13px | 正文默认 |
+| `text-md` | 14px | 卡片标题、输入框 |
+| `text-lg` | 16px | 区块标题 |
+| `text-xl` | 20px | 页面标题 |
+| `text-2xl` | 22px | 大标题 |
+| `text-3xl` | 26px | 评分数字 |
+
+改造前有 11 种字号，全部写成 `text-[12px]` 这类任意值，共 140 处。现在全部走语义类，不再新增任意值。
+
+### 换主题与深色模式
+
+只覆盖 `:root` 变量即可，不需要改组件：
+
+```css
+:root {
+  --canvas: 17 24 39;
+  --card: 30 41 59;
+  --line: 51 65 85;
+  --slate-700: 226 232 240;   /* 深色下反转中性色阶 */
+  --slate-800: 241 245 249;
+  --inverse: 226 232 240;
+  --on-inverse: 15 23 42;
+}
+```
+
+中性色阶在深色下需要反向映射，因为 `text-slate-700` 的语义是"主要文字"，不是"第 700 号灰"。
+
+已知遗留：品牌色按钮上的 `text-white` 未改成 `text-on-brand`，深色下亮绿底配白字对比度偏低，功能上可读但不够理想。
+
 ## 并发与数据库
 
 启动时执行以下配置：

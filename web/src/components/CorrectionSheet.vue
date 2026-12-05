@@ -133,8 +133,8 @@ async function submit() {
 
           <div class="flex items-start justify-between">
             <div>
-              <h3 class="text-[16px] font-semibold text-slate-800">报错与补充</h3>
-              <p class="mt-0.5 text-[12px] text-slate-400">
+              <h3 class="text-lg font-semibold text-slate-800">报错与补充</h3>
+              <p class="mt-0.5 text-sm text-slate-400">
                 提交后由管理员审核，通过才生效
               </p>
             </div>
@@ -157,8 +157,8 @@ async function submit() {
           </div>
 
           <div v-if="done" class="py-10 text-center">
-            <p class="text-[15px] font-medium text-slate-700">已提交</p>
-            <p class="mt-1 text-[12px] text-slate-400">审核通过后会自动更新</p>
+            <p class="text-md font-medium text-slate-700">已提交</p>
+            <p class="mt-1 text-sm text-slate-400">审核通过后会自动更新</p>
             <button type="button" class="btn-primary mt-5 w-full" @click="close">
               知道了
             </button>
@@ -170,7 +170,7 @@ async function submit() {
                 v-for="item in actions"
                 :key="item.key"
                 type="button"
-                class="rounded-xl border px-3 py-2.5 text-[13px] transition-colors"
+                class="rounded-xl border px-3 py-2.5 text-base transition-colors"
                 :class="
                   action === item.key
                     ? 'border-brand bg-brand-light text-brand-dark'
@@ -184,7 +184,7 @@ async function submit() {
 
             <div class="mt-4 space-y-3">
               <div v-if="action === 'price_change'">
-                <label class="mb-1 block text-[12px] text-slate-400">
+                <label class="mb-1 block text-sm text-slate-400">
                   当前人均
                 </label>
                 <div class="flex items-center gap-2">
@@ -194,25 +194,25 @@ async function submit() {
                     inputmode="decimal"
                     min="0"
                     step="0.5"
-                    class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-[15px] outline-none focus:border-brand/50"
+                    class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-md outline-none focus:border-brand/50"
                   />
-                  <span class="text-[13px] text-slate-400">元</span>
+                  <span class="text-base text-slate-400">元</span>
                 </div>
               </div>
 
               <div v-else-if="action === 'closed' || action === 'boss_changed'">
-                <label class="mb-1 block text-[12px] text-slate-400">说明（可选）</label>
+                <label class="mb-1 block text-sm text-slate-400">说明（可选）</label>
                 <input
                   v-model="note"
                   type="text"
                   maxlength="60"
                   placeholder="例如：暑期停业装修"
-                  class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-[14px] outline-none focus:border-brand/50"
+                  class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-md outline-none focus:border-brand/50"
                 />
               </div>
 
               <template v-else>
-                <div class="rounded-xl bg-canvas px-3.5 py-2.5 text-[12px] text-slate-500">
+                <div class="rounded-xl bg-canvas px-3.5 py-2.5 text-sm text-slate-500">
                   归属食堂 {{ canteenName || '请先进入某个食堂的窗口页' }}
                 </div>
                 <input
@@ -220,7 +220,7 @@ async function submit() {
                   type="text"
                   maxlength="30"
                   placeholder="窗口招牌名"
-                  class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-[14px] outline-none focus:border-brand/50"
+                  class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-md outline-none focus:border-brand/50"
                 />
                 <div class="flex gap-2">
                   <input
@@ -228,14 +228,14 @@ async function submit() {
                     type="text"
                     maxlength="8"
                     placeholder="楼层，如 2F"
-                    class="w-1/2 rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-[14px] outline-none focus:border-brand/50"
+                    class="w-1/2 rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-md outline-none focus:border-brand/50"
                   />
                   <input
                     v-model="newWindowNo"
                     type="text"
                     maxlength="8"
                     placeholder="窗口号"
-                    class="w-1/2 rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-[14px] outline-none focus:border-brand/50"
+                    class="w-1/2 rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-md outline-none focus:border-brand/50"
                   />
                 </div>
                 <input
@@ -245,12 +245,12 @@ async function submit() {
                   min="0"
                   step="0.5"
                   placeholder="人均价格，元"
-                  class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-[14px] outline-none focus:border-brand/50"
+                  class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-md outline-none focus:border-brand/50"
                 />
               </template>
             </div>
 
-            <p v-if="error" class="mt-3 text-[13px] text-warn">{{ error }}</p>
+            <p v-if="error" class="mt-3 text-base text-warn">{{ error }}</p>
 
             <button
               type="button"

@@ -42,7 +42,7 @@ onMounted(async () => {
       v-if="!failed"
       class="h-6 w-6 animate-spin rounded-full border-2 border-slate-200 border-t-brand"
     />
-    <p class="mt-4 text-[14px]" :class="failed ? 'text-warn' : 'text-slate-500'">
+    <p class="mt-4 text-md" :class="failed ? 'text-warn' : 'text-slate-500'">
       {{ message }}
     </p>
   </div>

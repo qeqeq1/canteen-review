@@ -63,7 +63,7 @@ function go() {
       >
         <div class="card p-5 shadow-float">
           <div class="flex items-center justify-between">
-            <h3 class="text-[16px] font-semibold text-slate-800">今天吃什么</h3>
+            <h3 class="text-lg font-semibold text-slate-800">今天吃什么</h3>
             <button
               type="button"
               class="rounded-full p-1.5 text-slate-400 active:bg-canvas"
@@ -88,18 +88,18 @@ function go() {
               <div class="h-3 w-1/3 animate-pulse rounded bg-slate-100" />
             </div>
 
-            <div v-else-if="error" class="py-6 text-center text-[13px] text-slate-400">
+            <div v-else-if="error" class="py-6 text-center text-base text-slate-400">
               {{ error }}
             </div>
 
             <div v-else-if="stall">
-              <div class="text-[12px] text-slate-400">
+              <div class="text-sm text-slate-400">
                 {{ stall.canteen_name }} {{ stall.floor }} {{ stall.window_no }}
               </div>
-              <div class="mt-1 text-[20px] font-semibold text-slate-800">
+              <div class="mt-1 text-xl font-semibold text-slate-800">
                 {{ stall.name }}
               </div>
-              <div class="mt-2 flex items-center gap-3 text-[13px] text-slate-500">
+              <div class="mt-2 flex items-center gap-3 text-base text-slate-500">
                 <span class="text-star">{{ formatScore(stall.rating_score) }}</span>
                 <span>{{ formatPrice(stall.avg_price) }}</span>
               </div>

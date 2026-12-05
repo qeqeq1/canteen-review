@@ -19,39 +19,39 @@ const inactive = computed(() => props.stall.status !== 'active')
   >
     <div class="flex gap-3">
       <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-slate-400">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400">
           <span class="truncate">{{ stall.canteen_name }}</span>
           <span v-if="location">{{ location }}</span>
           <span
             v-if="inactive"
-            class="rounded bg-warn-light px-1.5 py-0.5 text-[11px] text-warn"
+            class="rounded bg-warn-light px-1.5 py-0.5 text-xs text-warn"
           >
             {{ statusLabel(stall.status) }}
           </span>
         </div>
 
-        <h3 class="mt-1 truncate text-[16px] font-semibold text-slate-800">
+        <h3 class="mt-1 truncate text-lg font-semibold text-slate-800">
           {{ stall.name }}
         </h3>
 
         <div class="mt-2 flex items-center gap-2">
           <RatingStars :model-value="stall.rating_score" readonly :size="14" />
           <span
-            class="text-[15px] font-semibold"
+            class="text-md font-semibold"
             :class="stall.rating_score > 0 ? 'text-star' : 'text-slate-300'"
           >
             {{ formatScore(stall.rating_score) }}
           </span>
-          <span class="text-[12px] text-slate-400">
+          <span class="text-sm text-slate-400">
             {{ stall.review_count > 0 ? `${stall.review_count} 条评价` : '还没有评价' }}
           </span>
         </div>
 
         <div class="mt-2 flex flex-wrap items-center gap-2">
-          <span class="text-[13px] font-medium text-slate-600">
+          <span class="text-base font-medium text-slate-600">
             {{ formatPrice(stall.avg_price) }}
           </span>
-          <span v-if="stall.avg_price_sample > 0" class="text-[11px] text-slate-300">
+          <span v-if="stall.avg_price_sample > 0" class="text-xs text-slate-300">
             {{ stall.avg_price_sample }} 人上报
           </span>
           <TagPill
@@ -74,7 +74,7 @@ const inactive = computed(() => props.stall.status !== 'active')
         />
         <div
           v-else
-          class="flex h-full w-full items-center justify-center text-[11px] text-slate-300"
+          class="flex h-full w-full items-center justify-center text-xs text-slate-300"
         >
           暂无实拍
         </div>

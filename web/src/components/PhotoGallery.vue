@@ -153,11 +153,11 @@ watch(
     <!-- 横向条模式 -->
     <div v-if="compact && !expanded">
       <div class="flex items-center justify-between px-4">
-        <h3 class="text-[14px] font-medium text-slate-700">{{ title }}</h3>
+        <h3 class="text-md font-medium text-slate-700">{{ title }}</h3>
         <button
           v-if="total > 0"
           type="button"
-          class="text-[12px] text-brand"
+          class="text-sm text-brand"
           @click="openAll"
         >
           查看全部 {{ total }}
@@ -174,7 +174,7 @@ watch(
         >
           <img :src="photo.url" alt="现场图片" loading="lazy" class="h-full w-full object-cover" />
           <span
-            class="absolute bottom-1 left-1 rounded bg-slate-900/55 px-1.5 py-0.5 text-[10px] text-white"
+            class="absolute bottom-1 left-1 rounded bg-slate-900/55 px-1.5 py-0.5 text-2xs text-white"
           >
             {{ kindLabel(targetType, photo.kind) }}
           </span>
@@ -184,7 +184,7 @@ watch(
           v-if="total > items.length"
           type="button"
           class="flex h-[104px] w-[72px] shrink-0 flex-col items-center justify-center gap-1
-                 rounded-xl border border-line bg-card text-[11px] text-slate-400"
+                 rounded-xl border border-line bg-card text-xs text-slate-400"
           @click="openAll"
         >
           <span>更多</span>
@@ -193,7 +193,7 @@ watch(
       </div>
 
       <div v-else-if="!loading" class="mt-2 px-4">
-        <label class="flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-line py-4 text-[12px] text-slate-400">
+        <label class="flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-line py-4 text-sm text-slate-400">
           <input type="file" accept="image/*" multiple class="hidden" @change="onPickFiles" />
           {{ uploading ? '上传中' : `传一张${title}` }}
         </label>
@@ -216,7 +216,7 @@ watch(
                   <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
                 </svg>
               </button>
-              <h2 class="text-[15px] font-medium text-slate-700">现场图片</h2>
+              <h2 class="text-md font-medium text-slate-700">现场图片</h2>
               <span class="w-8" />
             </div>
 
@@ -225,10 +225,10 @@ watch(
                 v-for="tab in tabs"
                 :key="tab.key"
                 type="button"
-                class="whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] transition-colors"
+                class="whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition-colors"
                 :class="
                   kind === tab.key
-                    ? 'bg-slate-800 text-white'
+                    ? 'bg-inverse text-on-inverse'
                     : 'border border-line bg-card text-slate-500'
                 "
                 @click="chooseTab(tab.key)"
@@ -259,13 +259,13 @@ watch(
                 </button>
               </div>
 
-              <p v-else class="py-10 text-center text-[13px] text-slate-400">
+              <p v-else class="py-10 text-center text-base text-slate-400">
                 这个分类还没有图片
               </p>
 
               <!-- 学生实拍：聚合所有评价图片，不复制数据 -->
               <div v-if="reviewImages.length" class="mt-6">
-                <h3 class="text-[13px] font-medium text-slate-600">评价里的实拍</h3>
+                <h3 class="text-base font-medium text-slate-600">评价里的实拍</h3>
                 <div class="mt-2 grid grid-cols-3 gap-1.5">
                   <button
                     v-for="(img, i) in reviewImages"
@@ -290,7 +290,7 @@ watch(
                 <input type="file" accept="image/*" multiple class="hidden" @change="onPickFiles" />
                 {{ uploading ? '上传中' : `上传${kind ? kindLabel(targetType, kind) : '图片'}` }}
               </label>
-              <p v-if="error" class="mt-2 text-center text-[12px] text-warn">{{ error }}</p>
+              <p v-if="error" class="mt-2 text-center text-sm text-warn">{{ error }}</p>
             </div>
           </div>
         </div>

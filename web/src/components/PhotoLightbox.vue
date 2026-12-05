@@ -71,7 +71,7 @@ onBeforeUnmount(() => {
         @touchend.passive="onTouchEnd"
       >
         <div class="flex items-center justify-between px-4 py-3 safe-top" @click.stop>
-          <span class="text-[13px] text-white/60">
+          <span class="text-base text-white/60">
             {{ images.length ? index + 1 : 0 }} / {{ images.length }}
           </span>
           <button
@@ -97,13 +97,13 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="px-5 pb-6 pt-3 safe-bottom" @click.stop>
-          <p v-if="current && current.caption" class="text-center text-[13px] text-white/70">
+          <p v-if="current && current.caption" class="text-center text-base text-white/70">
             {{ current.caption }}
           </p>
           <div class="mt-2 flex items-center justify-center gap-4">
             <button
               type="button"
-              class="rounded-full border border-white/20 px-4 py-2 text-[13px] text-white/80
+              class="rounded-full border border-white/20 px-4 py-2 text-base text-white/80
                      disabled:opacity-30"
               :disabled="!hasPrev"
               @click="move(-1)"
@@ -112,7 +112,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               type="button"
-              class="rounded-full border border-white/20 px-4 py-2 text-[13px] text-white/80
+              class="rounded-full border border-white/20 px-4 py-2 text-base text-white/80
                      disabled:opacity-30"
               :disabled="!hasNext"
               @click="move(1)"

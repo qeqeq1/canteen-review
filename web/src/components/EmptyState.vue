@@ -19,8 +19,8 @@ defineProps({
         <path d="M3.5 10h17M8 5v14" />
       </svg>
     </div>
-    <p class="mt-3 text-[14px] font-medium text-slate-600">{{ title }}</p>
-    <p v-if="desc" class="mt-1 text-[12px] text-slate-400">{{ desc }}</p>
+    <p class="mt-3 text-md font-medium text-slate-600">{{ title }}</p>
+    <p v-if="desc" class="mt-1 text-sm text-slate-400">{{ desc }}</p>
     <slot />
   </div>
 </template>

@@ -114,8 +114,8 @@ function setupObserver() {
 <template>
   <div class="min-h-screen pb-28">
     <header class="shell px-4 pt-4 safe-top">
-      <h1 class="text-[22px] font-semibold tracking-tight text-slate-800">食堂点评</h1>
-      <p class="mt-1 text-[12px] text-slate-400">
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-800">食堂点评</h1>
+      <p class="mt-1 text-sm text-slate-400">
         看看同学们今天在吃什么，避开踩雷窗口
       </p>
     </header>
@@ -138,11 +138,11 @@ function setupObserver() {
       >
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2">
-            <span class="text-[14px] font-medium text-slate-700">{{ currentCanteen.name }}</span>
-            <span class="text-[13px] font-semibold text-star">
+            <span class="text-md font-medium text-slate-700">{{ currentCanteen.name }}</span>
+            <span class="text-base font-semibold text-star">
               {{ formatScore(currentCanteen.rating_score) }}
             </span>
-            <span class="text-[11px] text-slate-400">
+            <span class="text-xs text-slate-400">
               {{ currentCanteen.review_count }} 条环境评价
             </span>
           </div>
@@ -155,12 +155,12 @@ function setupObserver() {
             />
           </div>
         </div>
-        <span class="shrink-0 text-[12px] text-brand">食堂评价</span>
+        <span class="shrink-0 text-sm text-brand">食堂评价</span>
       </RouterLink>
     </div>
 
     <main class="shell mt-4 space-y-3 px-4">
-      <div v-if="error" class="card px-4 py-6 text-center text-[13px] text-warn">
+      <div v-if="error" class="card px-4 py-6 text-center text-base text-warn">
         {{ error }}
         <button type="button" class="ml-2 underline" @click="reload">重试</button>
       </div>
@@ -178,7 +178,7 @@ function setupObserver() {
           desc="换个关键词，或者到别的食堂看看"
         />
 
-        <div v-if="items.length > 0 && items.length >= total" class="py-4 text-center text-[12px] text-slate-300">
+        <div v-if="items.length > 0 && items.length >= total" class="py-4 text-center text-sm text-slate-300">
           已经到底了
         </div>
       </template>
@@ -191,7 +191,7 @@ function setupObserver() {
       <button
         type="button"
         class="pointer-events-auto flex w-full items-center justify-center gap-2 rounded-2xl
-               bg-slate-800 py-3.5 text-[14px] font-medium text-white shadow-float
+               bg-inverse py-3.5 text-md font-medium text-on-inverse shadow-float
                transition-transform active:scale-[0.99]"
         @click="luckyShow = true"
       >

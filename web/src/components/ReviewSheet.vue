@@ -176,8 +176,8 @@ async function submit() {
 
           <div class="flex items-start justify-between">
             <div>
-              <h3 class="text-[16px] font-semibold text-slate-800">{{ heading }}</h3>
-              <p v-if="targetName" class="mt-0.5 text-[12px] text-slate-400">
+              <h3 class="text-lg font-semibold text-slate-800">{{ heading }}</h3>
+              <p v-if="targetName" class="mt-0.5 text-sm text-slate-400">
                 {{ targetName }}
               </p>
             </div>
@@ -195,18 +195,18 @@ async function submit() {
 
           <div class="mt-5 flex flex-col items-center">
             <RatingStars v-model="rating" :size="38" />
-            <span class="mt-2 text-[13px] text-slate-400">{{ ratingHint }}</span>
+            <span class="mt-2 text-base text-slate-400">{{ ratingHint }}</span>
           </div>
 
           <div class="mt-5 space-y-3">
             <div v-for="group in groups" :key="group.key">
-              <div class="mb-1.5 text-[12px] text-slate-400">{{ group.label }}</div>
+              <div class="mb-1.5 text-sm text-slate-400">{{ group.label }}</div>
               <div class="flex flex-wrap gap-2">
                 <button
                   v-for="tag in group.tags"
                   :key="tag"
                   type="button"
-                  class="rounded-lg px-2.5 py-1.5 text-[13px] transition-colors"
+                  class="rounded-lg px-2.5 py-1.5 text-base transition-colors"
                   :class="
                     selected.includes(tag)
                       ? 'bg-brand-light text-brand-dark ring-1 ring-brand/30'
@@ -221,7 +221,7 @@ async function submit() {
           </div>
 
           <div v-if="targetType !== 'canteen'" class="mt-4">
-            <div class="mb-1.5 text-[12px] text-slate-400">这顿花了多少（可选）</div>
+            <div class="mb-1.5 text-sm text-slate-400">这顿花了多少（可选）</div>
             <div class="flex items-center gap-2">
               <input
                 v-model="amountYuan"
@@ -230,9 +230,9 @@ async function submit() {
                 min="0"
                 step="0.5"
                 placeholder="元"
-                class="w-28 rounded-lg border border-line bg-canvas px-3 py-2 text-[13px] outline-none focus:border-brand/50"
+                class="w-28 rounded-lg border border-line bg-canvas px-3 py-2 text-base outline-none focus:border-brand/50"
               />
-              <span class="text-[12px] text-slate-400">匿名汇总成人均，不用很准</span>
+              <span class="text-sm text-slate-400">匿名汇总成人均，不用很准</span>
             </div>
           </div>
 
@@ -243,10 +243,10 @@ async function submit() {
               rows="3"
               :placeholder="placeholder"
               class="w-full resize-none rounded-xl border border-line bg-canvas px-3.5 py-3
-                     text-[14px] leading-relaxed text-slate-700 outline-none
+                     text-md leading-relaxed text-slate-700 outline-none
                      placeholder:text-slate-400 focus:border-brand/50"
             />
-            <div class="mt-1 text-right text-[11px] text-slate-300">
+            <div class="mt-1 text-right text-xs text-slate-300">
               {{ content.length }} / {{ metaState.maxContentRunes }}
             </div>
           </div>
@@ -261,7 +261,7 @@ async function submit() {
               <button
                 type="button"
                 class="absolute right-1 top-1 flex h-5 w-5 items-center justify-center
-                       rounded-full bg-slate-900/60 text-[13px] leading-none text-white"
+                       rounded-full bg-slate-900/60 text-base leading-none text-white"
                 aria-label="移除图片"
                 @click="removeImage(index)"
               >
@@ -300,15 +300,15 @@ async function submit() {
               type="checkbox"
               class="mt-0.5 h-4 w-4 shrink-0 rounded border-line accent-brand"
             />
-            <span class="text-[13px] leading-snug text-slate-600">
+            <span class="text-base leading-snug text-slate-600">
               同步分享到校园论坛美食版
-              <span class="block text-[11px] text-slate-400">
+              <span class="block text-xs text-slate-400">
                 会以匿名昵称发帖，并附带对应窗口的最新评分卡片
               </span>
             </span>
           </label>
 
-          <p v-if="error" class="mt-3 text-[13px] text-warn">{{ error }}</p>
+          <p v-if="error" class="mt-3 text-base text-warn">{{ error }}</p>
 
           <!-- 提交区吸底：内容多时不必滚到底才能提交 -->
           <div class="sticky bottom-0 -mx-5 mt-5 border-t border-line bg-card px-5 pb-1 pt-3">
@@ -319,7 +319,7 @@ async function submit() {
               />
               {{ submitting ? '提交中' : authState.loggedIn ? '提交评价' : '登录后提交' }}
             </button>
-            <p class="mt-2 text-center text-[11px] text-slate-400">
+            <p class="mt-2 text-center text-xs text-slate-400">
               同一对象的新评价会替换旧评价计入评分
             </p>
           </div>

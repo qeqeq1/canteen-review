@@ -24,7 +24,7 @@ defineEmits(['update:modelValue'])
       :value="modelValue"
       type="search"
       :placeholder="placeholder"
-      class="w-full rounded-2xl border border-line bg-card py-3 pl-10 pr-4 text-[14px]
+      class="w-full rounded-2xl border border-line bg-card py-3 pl-10 pr-4 text-md
              text-slate-700 placeholder:text-slate-400 outline-none
              focus:border-brand/50"
       @input="$emit('update:modelValue', $event.target.value)"

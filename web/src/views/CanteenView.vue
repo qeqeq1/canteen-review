@@ -136,7 +136,7 @@ onMounted(() => {
             <path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </button>
-        <h1 class="text-[15px] font-medium text-slate-700">
+        <h1 class="text-md font-medium text-slate-700">
           {{ canteen ? canteen.name : '食堂' }}
         </h1>
         <span class="w-8" />
@@ -166,20 +166,20 @@ onMounted(() => {
         <div class="card p-4">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-              <div class="text-[12px] text-slate-400">{{ canteen.campus }}</div>
-              <h2 class="mt-1 text-[20px] font-semibold text-slate-800">{{ canteen.name }}</h2>
-              <div class="mt-1 text-[12px] text-slate-400">
+              <div class="text-sm text-slate-400">{{ canteen.campus }}</div>
+              <h2 class="mt-1 text-xl font-semibold text-slate-800">{{ canteen.name }}</h2>
+              <div class="mt-1 text-sm text-slate-400">
                 {{ canteen.stall_count }} 个窗口
               </div>
             </div>
             <div class="shrink-0 text-right">
               <div
-                class="text-[26px] font-semibold leading-none"
+                class="text-3xl font-semibold leading-none"
                 :class="canteen.rating_score > 0 ? 'text-star' : 'text-slate-300'"
               >
                 {{ formatScore(canteen.rating_score) }}
               </div>
-              <div class="mt-1 text-[11px] text-slate-400">
+              <div class="mt-1 text-xs text-slate-400">
                 {{ canteen.review_count }} 条评价
               </div>
             </div>
@@ -187,7 +187,7 @@ onMounted(() => {
 
           <div class="mt-3 flex items-center gap-2">
             <RatingStars :model-value="canteen.rating_score" readonly :size="15" />
-            <span class="text-[12px] text-slate-400">评的是环境、拥挤与管理</span>
+            <span class="text-sm text-slate-400">评的是环境、拥挤与管理</span>
           </div>
 
           <div v-if="canteen.top_tags.length" class="mt-3 flex flex-wrap gap-2">
@@ -217,8 +217,8 @@ onMounted(() => {
       <!-- 窗口列表 -->
       <section class="mt-4">
         <div class="shell flex items-center justify-between px-4">
-          <h3 class="text-[14px] font-medium text-slate-700">这里的窗口</h3>
-          <span class="text-[11px] text-slate-400">{{ stalls.length }} 个</span>
+          <h3 class="text-md font-medium text-slate-700">这里的窗口</h3>
+          <span class="text-xs text-slate-400">{{ stalls.length }} 个</span>
         </div>
         <div class="shell mt-2 space-y-3 px-4">
           <StallCard v-for="stall in stalls" :key="stall.id" :stall="stall" />
@@ -233,7 +233,7 @@ onMounted(() => {
       <!-- 食堂评价 -->
       <section class="mt-5">
         <div class="shell flex items-center justify-between px-4">
-          <h3 class="text-[14px] font-medium text-slate-700">
+          <h3 class="text-md font-medium text-slate-700">
             食堂评价 {{ reviewTotal > 0 ? reviewTotal : '' }}
           </h3>
         </div>
@@ -248,26 +248,26 @@ onMounted(() => {
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <div
-                  class="flex h-7 w-7 items-center justify-center rounded-full bg-canvas text-[11px] text-slate-500"
+                  class="flex h-7 w-7 items-center justify-center rounded-full bg-canvas text-xs text-slate-500"
                 >
                   <svg v-if="/^\d/.test(review.nickname || '')" class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.8" /><path d="M5 19.5c1.6-3.3 4.2-5 7-5s5.4 1.7 7 5" stroke-linecap="round" /></svg><template v-else>{{ (review.nickname || '同学').slice(0, 1) }}</template>
                 </div>
-                <span class="text-[13px] text-slate-600">{{ review.nickname }}</span>
+                <span class="text-base text-slate-600">{{ review.nickname }}</span>
                 <span
                   v-if="review.is_mine"
-                  class="rounded bg-brand-light px-1.5 py-0.5 text-[10px] text-brand-dark"
+                  class="rounded bg-brand-light px-1.5 py-0.5 text-2xs text-brand-dark"
                 >
                   我的
                 </span>
               </div>
-              <span class="text-[11px] text-slate-300">{{ timeAgo(review.created_at) }}</span>
+              <span class="text-xs text-slate-300">{{ timeAgo(review.created_at) }}</span>
             </div>
 
             <div class="mt-2">
               <RatingStars :model-value="review.rating" readonly :size="13" />
             </div>
 
-            <p v-if="review.content" class="mt-2 text-[13.5px] leading-relaxed text-slate-700">
+            <p v-if="review.content" class="mt-2 text-base leading-relaxed text-slate-700">
               {{ review.content }}
             </p>
 
