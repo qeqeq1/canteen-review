@@ -47,7 +47,7 @@ canteen-review/
 ├── web/                         Vue 3 + Vite + Tailwind
 │   └── src/
 │       ├── views/               首页、食堂页、窗口详情、登录过渡
-│       ├── components/          卡片、评价抽屉、纠错抽屉、补菜抽屉、盲盒浮层
+│       ├── components/          卡片、相册、灯箱、评分分布、评价抽屉、各类浮层
 │       ├── stores/              鉴权与元数据状态
 │       └── utils/               格式化、图片压缩、上传
 ├── deploy/backup.sh             SQLite 热备份
@@ -193,6 +193,10 @@ Content-Type: application/json
 | POST | `/api/dishes/{id}/reviews` | 是 | 提交菜品评价 |
 | GET | `/api/dishes/{id}/reviews` | 可选 | 菜品评价列表 |
 | GET | `/api/dishes/{id}/my-review` | 是 | 我对该菜品的评价 |
+| GET | `/api/photos` | 否 | 场所相册，`target_type` `target_id` `kind` |
+| GET | `/api/photos/review-images` | 否 | 评价图片聚合，不复制数据 |
+| POST | `/api/photos` | 是 | 登记一张已直传的图片 |
+| DELETE | `/api/photos/{id}` | 是 | 删除自己上传的图片 |
 | GET | `/api/stalls/{id}/my-review` | 是 | 我在该窗口的当前评价 |
 | POST | `/api/stalls/{id}/reviews` | 是 | 提交评价 |
 | POST | `/api/stalls/{id}/dishes` | 是 | 补录菜品，用于红黑榜 |
@@ -443,6 +447,44 @@ w_i   = 0.5 ^ (ageDays_i / 180)
 - 无有效评价时 `rating_score` 为 0，前端显示“暂无评分”。
 - `review_count` 统计有效评价条数，不参与衰减。`top_tags` 取出现次数最多的 3 个标签，同频按字典序，保证结果可复现。
 - 聚合字段在每次评价写入或状态变更的同一事务内重算，不接受手工写入。
+
+## 现场相册
+
+与评价图片是两套数据，职责不同：
+
+| | 归属 | 生命周期 | 回答的问题 |
+| --- | --- | --- | --- |
+| 场所相册 `photos` | 食堂、窗口、菜品 | 独立，管理员可维护 | 在哪、卖什么、多少钱、长什么样 |
+| 评价图片 `reviews.images` | 单条评价 | 评价隐藏或删除后一并消失 | 这顿饭实际什么样 |
+
+评价图片不会被抽出来汇进相册。窗口页的“全部实拍”只是查询聚合（`/api/photos/review-images`），点开能回到原评价，数据不复制。
+
+### 分类
+
+| 主体 | 允许的分类 |
+| --- | --- |
+| 食堂 | `floorplan` 平面图、`env` 环境、`location` 位置、`dish` 出品 |
+| 窗口 | `menu` 菜单、`location` 位置、`env` 环境、`dish` 出品 |
+| 菜品 | `dish` 实拍 |
+
+平面图只有食堂有，菜单只有窗口有，这两类是这个场景最刚需的信息：几楼几号、价格多少。
+
+### 上传流程
+
+前端压缩 → `POST /api/upload/presign` 取直传地址 → 浏览器 `PUT` 到对象存储 → `POST /api/photos` 登记。应用服务器只处理 URL，不接触图片字节。
+
+约束：
+
+1. 每人每小时最多 30 张，超出返回 429。
+2. URL 必须以 `S3_PUBLIC_BASE` 开头，防止外部图床链接。
+3. 默认先发后审，`status` 为 `published`，后台可置 `hidden`。
+4. 删除为软删除，保留上传者信息便于追溯。
+
+### 封面优先级
+
+窗口封面依次取：相册里的出品图、环境图、菜单图、位置图，都没有才回退到最新一条带图评价的首图。
+
+菜品没有独立上传主图时，第一张实拍会自动写入 `dishes.image_url`。
 
 ## 人均价格
 

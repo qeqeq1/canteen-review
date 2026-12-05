@@ -87,6 +87,12 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/dishes/{id}/votes", s.requireAuth(s.handleMyDishVotes))
 	mux.HandleFunc("GET /api/random", s.handleRandomStall)
 
+	// ---- 相册 ----
+	mux.HandleFunc("GET /api/photos", s.handleListPhotos)
+	mux.HandleFunc("GET /api/photos/review-images", s.handleReviewImages)
+	mux.Handle("POST /api/photos", s.requireAuth(s.handleCreatePhoto))
+	mux.Handle("DELETE /api/photos/{id}", s.requireAuth(s.handleDeletePhoto))
+
 	// ---- 需要登录 ----
 	mux.Handle("POST /api/stalls/{id}/reviews", s.requireAuth(s.createReviewFor("stall")))
 	mux.Handle("POST /api/canteens/{id}/reviews", s.requireAuth(s.createReviewFor("canteen")))
@@ -114,6 +120,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/admin/clients", s.adminOnly(s.handleAdminListClients))
 	mux.Handle("POST /api/admin/clients", s.adminOnly(s.handleAdminCreateClient))
 	mux.Handle("POST /api/admin/clients/{id}/status", s.adminOnly(s.handleAdminClientStatus))
+	mux.Handle("POST /api/admin/photos/{id}/status", s.adminOnly(s.handleAdminPhotoStatus))
 
 	// ---- 单页应用 ----
 	mux.Handle("/", s.spaHandler())

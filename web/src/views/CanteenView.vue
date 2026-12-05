@@ -8,6 +8,10 @@ import TagPill from '../components/TagPill.vue'
 import StallCard from '../components/StallCard.vue'
 import EmptyState from '../components/EmptyState.vue'
 import ReviewSheet from '../components/ReviewSheet.vue'
+import PhotoGallery from '../components/PhotoGallery.vue'
+import PhotoLightbox from '../components/PhotoLightbox.vue'
+import RatingChart from '../components/RatingChart.vue'
+import { showToast } from '../utils/toast'
 import { formatScore, tagTone, timeAgo } from '../utils/format'
 
 const props = defineProps({
@@ -29,7 +33,8 @@ const myReview = ref(null)
 const loadingReviews = ref(false)
 
 const sheetOpen = ref(false)
-const toast = ref('')
+const distribution = ref([0, 0, 0, 0, 0, 0])
+const imageViewer = ref({ show: false, index: 0, list: [] })
 
 async function loadDetail() {
   loading.value = true
@@ -38,6 +43,7 @@ async function loadDetail() {
     const data = await api(`/api/canteens/${canteenId.value}`, { auth: false })
     canteen.value = data.canteen
     stalls.value = data.stalls || []
+    distribution.value = data.distribution || [0, 0, 0, 0, 0, 0]
     notFound.value = false
   } catch (err) {
     if (err.status === 404) notFound.value = true
@@ -88,11 +94,15 @@ function onSubmitted(data) {
   loadMine()
 }
 
-function showToast(text) {
-  toast.value = text
-  setTimeout(() => {
-    if (toast.value === text) toast.value = ''
-  }, 2400)
+function openReviewImages(review, index) {
+  imageViewer.value = {
+    show: true,
+    index,
+    list: (review.images || []).map((url) => ({
+      url,
+      caption: `${review.nickname} 的评价`,
+    })),
+  }
 }
 
 watch(
@@ -189,10 +199,19 @@ onMounted(() => {
             />
           </div>
 
+          <div v-if="canteen.review_count > 0" class="mt-4 border-t border-line pt-3">
+            <RatingChart :distribution="distribution" />
+          </div>
+
           <button type="button" class="btn-ghost mt-4 w-full" @click="openReview">
             {{ myReview ? '修改我对食堂的评价' : '评价食堂环境' }}
           </button>
         </div>
+      </section>
+
+      <!-- 食堂图片：平面图、环境、位置、出品 -->
+      <section class="mt-4">
+        <PhotoGallery target-type="canteen" :target-id="canteen.id" compact title="食堂图片" />
       </section>
 
       <!-- 窗口列表 -->
@@ -262,15 +281,25 @@ onMounted(() => {
               />
             </div>
 
-            <div v-if="review.images.length" class="mt-2.5 flex gap-1.5">
-              <img
+            <div
+              v-if="review.images.length"
+              class="mt-2.5 grid grid-cols-3 gap-1.5"
+              :class="review.images.length === 1 ? 'max-w-[45%]' : ''"
+            >
+              <button
                 v-for="(img, i) in review.images"
                 :key="i"
-                :src="img"
-                alt="评价图片"
-                loading="lazy"
-                class="h-20 w-20 rounded-lg object-cover"
-              />
+                type="button"
+                class="relative h-[104px] overflow-hidden rounded-lg bg-canvas"
+                @click="openReviewImages(review, i)"
+              >
+                <img
+                  :src="img"
+                  alt="评价图片"
+                  loading="lazy"
+                  class="absolute inset-0 h-full w-full object-cover"
+                />
+              </button>
             </div>
           </div>
 
@@ -285,16 +314,13 @@ onMounted(() => {
       </section>
     </template>
 
-    <Transition name="fade">
-      <div
-        v-if="toast"
-        class="pointer-events-none fixed inset-x-0 bottom-24 z-40 flex justify-center px-6"
-      >
-        <div class="rounded-xl bg-slate-800/92 px-4 py-2.5 text-[13px] text-white shadow-float">
-          {{ toast }}
-        </div>
-      </div>
-    </Transition>
+    <PhotoLightbox
+      :show="imageViewer.show"
+      :images="imageViewer.list"
+      :index="imageViewer.index"
+      @close="imageViewer.show = false"
+      @update:index="imageViewer.index = $event"
+    />
 
     <ReviewSheet
       v-if="canteen"

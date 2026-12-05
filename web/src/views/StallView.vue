@@ -10,6 +10,10 @@ import EmptyState from '../components/EmptyState.vue'
 import ReviewSheet from '../components/ReviewSheet.vue'
 import CorrectionSheet from '../components/CorrectionSheet.vue'
 import AddDishSheet from '../components/AddDishSheet.vue'
+import PhotoGallery from '../components/PhotoGallery.vue'
+import PhotoLightbox from '../components/PhotoLightbox.vue'
+import RatingChart from '../components/RatingChart.vue'
+import { showToast } from '../utils/toast'
 import {
   floorWindow,
   tagTone,
@@ -48,7 +52,8 @@ const dishSheetOpen = ref(false)
 const addDishOpen = ref(false)
 const dishTarget = ref(null)
 const dishExisting = ref(null)
-const toast = ref('')
+const distribution = ref([0, 0, 0, 0, 0, 0])
+const imageViewer = ref({ show: false, index: 0, list: [] })
 
 const filters = [
   { key: 'latest', label: '最新' },
@@ -93,6 +98,7 @@ async function loadDetail() {
     dishes.value = data.dishes || []
     myReview.value = data.my_review || null
     myVotes.value = data.my_votes || {}
+    distribution.value = data.distribution || [0, 0, 0, 0, 0, 0]
     notFound.value = false
   } catch (err) {
     if (err.status === 404) notFound.value = true
@@ -195,11 +201,15 @@ function onReviewSubmitted(data) {
   loadReviews(true)
 }
 
-function showToast(text) {
-  toast.value = text
-  setTimeout(() => {
-    if (toast.value === text) toast.value = ''
-  }, 2400)
+function openReviewImages(review, index) {
+  imageViewer.value = {
+    show: true,
+    index,
+    list: (review.images || []).map((url) => ({
+      url,
+      caption: `${review.nickname} 的评价`,
+    })),
+  }
 }
 
 function dishVoteOf(dish) {
@@ -321,6 +331,9 @@ onMounted(() => {
           <div class="mt-3 flex items-center gap-2">
             <RatingStars :model-value="stall.rating_score" readonly :size="15" />
             <span class="text-[13px] text-slate-500">{{ formatPrice(stall.avg_price) }}</span>
+            <span v-if="stall.avg_price_sample > 0" class="text-[11px] text-slate-300">
+              {{ stall.avg_price_sample }} 人上报
+            </span>
           </div>
 
           <div v-if="stall.top_tags.length" class="mt-3 flex flex-wrap gap-2">
@@ -331,7 +344,16 @@ onMounted(() => {
               :tone="tagTone(tag, stall.rating_score)"
             />
           </div>
+
+          <div v-if="stall.review_count > 0" class="mt-4 border-t border-line pt-3">
+            <RatingChart :distribution="distribution" />
+          </div>
         </div>
+      </section>
+
+      <!-- 现场相册 -->
+      <section class="mt-4">
+        <PhotoGallery target-type="stall" :target-id="stall.id" compact title="现场" />
       </section>
 
       <!-- 菜品红黑榜 -->
@@ -370,6 +392,18 @@ onMounted(() => {
               :key="dish.id"
               class="card w-[168px] shrink-0 p-3"
             >
+              <div class="mb-2 flex h-[82px] w-full items-center justify-center overflow-hidden rounded-lg bg-canvas">
+                <img
+                  v-if="dish.image_url"
+                  :src="dish.image_url"
+                  alt=""
+                  loading="lazy"
+                  class="h-full w-full object-cover"
+                />
+                <svg v-else class="h-6 w-6 text-slate-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                  <path d="M4 10h16M6 10a6 6 0 0112 0M5 10v6a2 2 0 002 2h10a2 2 0 002-2v-6" stroke-linecap="round" />
+                </svg>
+              </div>
               <div class="truncate text-[14px] font-medium text-slate-800">{{ dish.name }}</div>
               <div class="mt-0.5 flex items-center gap-1.5">
                 <span class="text-[12px] text-slate-400">{{ formatPrice(dish.price) }}</span>
@@ -419,6 +453,18 @@ onMounted(() => {
               :key="dish.id"
               class="card w-[168px] shrink-0 p-3"
             >
+              <div class="mb-2 flex h-[82px] w-full items-center justify-center overflow-hidden rounded-lg bg-canvas">
+                <img
+                  v-if="dish.image_url"
+                  :src="dish.image_url"
+                  alt=""
+                  loading="lazy"
+                  class="h-full w-full object-cover"
+                />
+                <svg v-else class="h-6 w-6 text-slate-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                  <path d="M4 10h16M6 10a6 6 0 0112 0M5 10v6a2 2 0 002 2h10a2 2 0 002-2v-6" stroke-linecap="round" />
+                </svg>
+              </div>
               <div class="truncate text-[14px] font-medium text-slate-800">{{ dish.name }}</div>
               <div class="mt-0.5 flex items-center gap-1.5">
                 <span class="text-[12px] text-slate-400">{{ formatPrice(dish.price) }}</span>
@@ -532,15 +578,25 @@ onMounted(() => {
               />
             </div>
 
-            <div v-if="review.images.length" class="mt-2.5 flex gap-1.5">
-              <img
+            <div
+              v-if="review.images.length"
+              class="mt-2.5 grid grid-cols-3 gap-1.5"
+              :class="review.images.length === 1 ? 'max-w-[45%]' : ''"
+            >
+              <button
                 v-for="(img, i) in review.images"
                 :key="i"
-                :src="img"
-                alt="评价图片"
-                loading="lazy"
-                class="h-20 w-20 rounded-lg object-cover"
-              />
+                type="button"
+                class="relative h-[104px] overflow-hidden rounded-lg bg-canvas"
+                @click="openReviewImages(review, i)"
+              >
+                <img
+                  :src="img"
+                  alt="评价图片"
+                  loading="lazy"
+                  class="absolute inset-0 h-full w-full object-cover"
+                />
+              </button>
             </div>
           </div>
 
@@ -582,17 +638,6 @@ onMounted(() => {
       </div>
     </div>
 
-    <Transition name="fade">
-      <div
-        v-if="toast"
-        class="pointer-events-none fixed inset-x-0 bottom-24 z-40 flex justify-center px-6"
-      >
-        <div class="rounded-xl bg-slate-800/92 px-4 py-2.5 text-[13px] text-white shadow-float">
-          {{ toast }}
-        </div>
-      </div>
-    </Transition>
-
     <ReviewSheet
       v-if="stall"
       :show="sheetOpen"
@@ -613,6 +658,14 @@ onMounted(() => {
       :existing="dishExisting"
       @close="dishSheetOpen = false"
       @submitted="onDishSubmitted"
+    />
+
+    <PhotoLightbox
+      :show="imageViewer.show"
+      :images="imageViewer.list"
+      :index="imageViewer.index"
+      @close="imageViewer.show = false"
+      @update:index="imageViewer.index = $event"
     />
 
     <AddDishSheet

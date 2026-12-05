@@ -18,10 +18,15 @@ const stallColumns = `s.id, s.canteen_id, c.name, c.campus, s.floor, s.window_no
 	s.avg_price, s.avg_price_sample, s.rating_score, s.review_count, s.top_tags,
 	s.status, s.status_note,
 	s.status_changed_at,
-	COALESCE((SELECT json_extract(r.images, '$[0]') FROM reviews r
-	          WHERE r.stall_id = s.id AND r.status = 'published' AND r.is_current = 1
-	            AND json_valid(r.images) AND json_array_length(r.images) > 0
-	          ORDER BY r.created_at DESC LIMIT 1), '') AS cover_image,
+	COALESCE(
+	  (SELECT p.url FROM photos p
+	   WHERE p.stall_id = s.id AND p.status = 'published'
+	   ORDER BY CASE p.kind WHEN 'dish' THEN 0 WHEN 'env' THEN 1 WHEN 'menu' THEN 2 ELSE 3 END,
+	            p.id DESC LIMIT 1),
+	  (SELECT json_extract(r.images, '$[0]') FROM reviews r
+	   WHERE r.stall_id = s.id AND r.status = 'published' AND r.is_current = 1
+	     AND json_valid(r.images) AND json_array_length(r.images) > 0
+	   ORDER BY r.created_at DESC LIMIT 1), '') AS cover_image,
 	s.created_at, s.updated_at`
 
 type scanner interface {

@@ -135,3 +135,21 @@ type ReviewQuery struct {
 	Page       int
 	PageSize   int
 }
+
+// Photo 是场所相册里的一张图。
+// Kind 按主体取值：食堂 floorplan/env/location/dish，窗口 menu/location/env/dish，菜品 dish。
+type Photo struct {
+	ID         int64  `json:"id"`
+	TargetType string `json:"target_type"`
+	TargetID   int64  `json:"target_id"`
+	CanteenID  int64  `json:"canteen_id"`
+	StallID    *int64 `json:"stall_id"`
+	Kind       string `json:"kind"`
+	URL        string `json:"url"`
+	Width      int    `json:"width"`
+	Height     int    `json:"height"`
+	UploaderID string `json:"-"`
+	Source     string `json:"source"`
+	Status     string `json:"status"`
+	CreatedAt  string `json:"created_at"`
+}

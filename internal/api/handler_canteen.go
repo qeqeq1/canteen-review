@@ -44,9 +44,15 @@ func (s *Server) handleGetCanteen(w http.ResponseWriter, r *http.Request) {
 	// 详情接口用窗口列表的真实条数填充，避免显示 0
 	canteen.StallCount = total
 
+	dist, err := s.store.RatingDistribution(r.Context(), "canteen", id)
+	if err != nil {
+		log.Printf("统计评分分布失败: %v", err)
+	}
+
 	writeJSON(w, http.StatusOK, map[string]any{
-		"canteen":     canteen,
-		"stalls":      stalls,
-		"stall_total": total,
+		"canteen":      canteen,
+		"stalls":       stalls,
+		"stall_total":  total,
+		"distribution": dist,
 	})
 }

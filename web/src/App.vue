@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { RouterView } from 'vue-router'
+import ToastHost from './components/ToastHost.vue'
 import { loadMeta } from './stores/meta'
 import { consumeTicket, refreshMe } from './stores/auth'
 
@@ -43,4 +44,5 @@ async function handleTicket() {
       />
     </div>
   </div>
+  <ToastHost />
 </template>

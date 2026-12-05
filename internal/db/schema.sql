@@ -136,6 +136,46 @@ CREATE TABLE IF NOT EXISTS dish_votes (
 );
 
 -- -------------------------------------------------------------
+-- photos：现场相册
+--
+-- 与评价图片是两套东西：
+--   评价图片跟着评价走，评价隐藏后一起消失，属于个人表达的上下文。
+--   本表是场所的公共图库，回答「在哪、卖什么、多少钱、长什么样」。
+--
+-- kind 按主体区分：
+--   canteen  平面图 floorplan、环境 env、位置 location、出品 dish
+--   stall    菜单 menu、位置 location、环境 env、出品 dish
+--   dish     菜品实拍 dish
+-- -------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS photos (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    target_type TEXT    NOT NULL CHECK (target_type IN ('canteen', 'stall', 'dish')),
+    target_id   INTEGER NOT NULL,
+    -- 冗余层级，便于按食堂或窗口一次性取图，也保证级联删除
+    canteen_id  INTEGER NOT NULL REFERENCES canteens (id) ON DELETE CASCADE,
+    stall_id    INTEGER NULL REFERENCES stalls (id) ON DELETE CASCADE,
+    kind        TEXT    NOT NULL
+                CHECK (kind IN ('floorplan', 'menu', 'location', 'env', 'dish')),
+    url         TEXT    NOT NULL,
+    width       INTEGER NOT NULL DEFAULT 0,
+    height      INTEGER NOT NULL DEFAULT 0,
+    uploader_id TEXT    NOT NULL DEFAULT '',
+    -- admin 为运营上传，user 为学生上传
+    source      TEXT    NOT NULL DEFAULT 'user'
+                CHECK (source IN ('admin', 'user')),
+    status      TEXT    NOT NULL DEFAULT 'published'
+                CHECK (status IN ('published', 'hidden')),
+    created_at  TEXT    NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_photos_target
+    ON photos (target_type, target_id, kind, status, id DESC);
+CREATE INDEX IF NOT EXISTS idx_photos_canteen
+    ON photos (canteen_id, status, id DESC);
+CREATE INDEX IF NOT EXISTS idx_photos_stall
+    ON photos (stall_id, status, id DESC);
+
+-- -------------------------------------------------------------
 -- reviews：三级评价
 --
 -- 一条评价只针对一个主体：食堂、窗口或菜品。

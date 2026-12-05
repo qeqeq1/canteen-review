@@ -123,11 +123,18 @@ func (s *Server) handleGetStall(w http.ResponseWriter, r *http.Request) {
 		myVotes = map[int64]string{}
 	}
 
+	// 各星级条数，前端画分布直方图
+	dist, err := s.store.RatingDistribution(r.Context(), "stall", id)
+	if err != nil {
+		log.Printf("统计评分分布失败: %v", err)
+	}
+
 	writeJSON(w, http.StatusOK, map[string]any{
-		"stall":     st,
-		"dishes":    dishes,
-		"my_review": mine,
-		"my_votes":  myVotes,
+		"stall":        st,
+		"dishes":       dishes,
+		"my_review":    mine,
+		"my_votes":     myVotes,
+		"distribution": dist,
 	})
 }
 

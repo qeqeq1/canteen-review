@@ -12,3 +12,4 @@
 /shots/
 /.tmp_*
 /web/.tmp_*
+/web/public/assets/demo/
